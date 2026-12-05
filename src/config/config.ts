@@ -1,5 +1,6 @@
 import path from 'path';
 import dotenv from 'dotenv';
+import { FILE_UPLOAD_QUEUE_NAME } from '../common/constant';
 
 dotenv.config({ path: path.resolve(process.cwd(), 'src', '.env') });
 
@@ -35,6 +36,11 @@ export const redisConfig = {
   port: Number(process.env.REDIS_PORT),
   password: process.env.REDIS_PASSWORD,
 };
+
+export const fileUploadQueueName: string =
+  process.env.FILE_UPLOAD_QUEUE_NAME ||
+  process.env.REDIS_QUEUE_NAME_DEVELOPMENT ||
+  FILE_UPLOAD_QUEUE_NAME;
 
 export const redisQueueName =
   process.env.NODE_ENV === 'production'

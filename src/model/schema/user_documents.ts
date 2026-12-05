@@ -26,6 +26,23 @@ export default function userDocumentsSchema(
         type: DataTypes.TEXT,
         allowNull: false,
       },
+      original_filename: {
+        type: DataTypes.STRING(512),
+        allowNull: true,
+      },
+      mime_type: {
+        type: DataTypes.STRING(128),
+        allowNull: true,
+      },
+      processing_status: {
+        type: DataTypes.STRING(32),
+        allowNull: false,
+        defaultValue: 'queued',
+      },
+      queue_job_id: {
+        type: DataTypes.STRING(128),
+        allowNull: true,
+      },
     },
     {
       tableName: 'user_documents',

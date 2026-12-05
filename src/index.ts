@@ -4,6 +4,7 @@ import routes from './routes/index';
 import errorHandler from './middlewares/errorHandler';
 import { port } from './config/config';
 import { connectDb } from './config/db';
+import { startWorkers } from './workers';
 
 const app = express();
 
@@ -27,5 +28,6 @@ app.use(errorHandler);
 
 app.listen(port, () => {
   connectDb();
+  startWorkers();
   console.log(`Server running at http://localhost:${port}`);
 });

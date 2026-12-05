@@ -19,3 +19,12 @@ export const AUTH_PROVIDER = {
 export const REGISTRATION_OTP_EXPIRY_MINUTES = 10;
 export const REGISTRATION_OTP_MAX_ATTEMPTS = 5;
 export const PASSWORD_RESET_TOKEN_EXPIRY_HOURS = 1;
+
+export const FILE_UPLOAD_QUEUE_NAME = 'file-upload-queue';
+
+export const DOCUMENT_PROCESSING_STATUS = {
+  QUEUED: 'queued',
+  PROCESSING: 'processing',
+  COMPLETED: 'completed',
+  FAILED: 'failed',
+} as const;
