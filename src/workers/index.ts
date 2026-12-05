@@ -2,6 +2,7 @@ import { Worker } from 'bullmq';
 import { fileUploadQueueName } from '../config/config';
 import { createRedisConnection, isRedisConfigured } from '../config/redis.connection';
 import type { FileUploadJobData, FileUploadJobName } from '../queues/fileUpload.types';
+import { ragConfig } from '../config/rag.config';
 import { processFileUploadJob } from './fileUpload.processor';
 
 let fileUploadWorker: Worker<FileUploadJobData, void, FileUploadJobName> | null = null;
@@ -33,5 +34,7 @@ export function startWorkers(): void {
     console.error(`[file-upload-queue] job ${job?.id} failed:`, err.message);
   });
 
-  console.log(`BullMQ worker listening on queue "${fileUploadQueueName}"`);
+  console.log(
+    `BullMQ worker listening on queue "${fileUploadQueueName}" (AI provider: ${ragConfig.aiProvider})`
+  );
 }

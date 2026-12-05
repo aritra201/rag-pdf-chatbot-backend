@@ -1,6 +1,6 @@
 import { QdrantVectorStore } from '@langchain/qdrant';
-import { GoogleGenerativeAIEmbeddings } from '@langchain/google-genai';
 import { ragConfig } from '../../config/rag.config';
+import { createEmbeddingModel } from './aiProvider.service';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let qdrantClient: any = null;
@@ -14,13 +14,6 @@ async function loadQdrantClient() {
     });
   }
   return qdrantClient;
-}
-
-export function createGeminiEmbeddings(): GoogleGenerativeAIEmbeddings {
-  return new GoogleGenerativeAIEmbeddings({
-    apiKey: ragConfig.geminiApiKey!,
-    model: ragConfig.embeddingModel,
-  });
 }
 
 async function ensureQdrantCollection(): Promise<void> {
@@ -40,7 +33,7 @@ async function ensureQdrantCollection(): Promise<void> {
 
 export async function getQdrantVectorStore(): Promise<QdrantVectorStore> {
   await ensureQdrantCollection();
-  return new QdrantVectorStore(createGeminiEmbeddings(), {
+  return new QdrantVectorStore(createEmbeddingModel(), {
     url: ragConfig.qdrantUrl,
     apiKey: ragConfig.qdrantApiKey || undefined,
     collectionName: ragConfig.collectionName,

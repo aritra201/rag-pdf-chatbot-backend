@@ -1,5 +1,6 @@
+import { Document } from '@langchain/core/documents';
+import { PDFLoader } from '@langchain/community/document_loaders/fs/pdf';
 import axios from 'axios';
-import { PDFParse } from 'pdf-parse';
 
 export function isPdfDocument(mimeType: string, filename: string): boolean {
   const mime = (mimeType || '').toLowerCase();
@@ -7,7 +8,7 @@ export function isPdfDocument(mimeType: string, filename: string): boolean {
   return filename.toLowerCase().endsWith('.pdf');
 }
 
-export async function downloadFileBuffer(fileUrl: string): Promise<Buffer> {
+async function downloadFileBuffer(fileUrl: string): Promise<Buffer> {
   const response = await axios.get<ArrayBuffer>(fileUrl, {
     responseType: 'arraybuffer',
     timeout: 120_000,
@@ -16,16 +17,23 @@ export async function downloadFileBuffer(fileUrl: string): Promise<Buffer> {
   return Buffer.from(response.data);
 }
 
-export async function extractPdfText(buffer: Buffer): Promise<string> {
-  const parser = new PDFParse({ data: buffer });
-  try {
-    const result = await parser.getText();
-    const text = (result.text || '').trim();
-    if (!text) {
-      throw new Error('No extractable text found in PDF.');
-    }
-    return text;
-  } finally {
-    await parser.destroy();
+/**
+ * LangChain PDF parser: PDFLoader (pdf.js) converts the file into LangChain `Document` objects.
+ */
+export async function loadPdfDocumentsFromUrl(fileUrl: string): Promise<Document[]> {
+  const buffer = await downloadFileBuffer(fileUrl);
+  const blob = new Blob([new Uint8Array(buffer)], { type: 'application/pdf' });
+
+  const loader = new PDFLoader(blob, {
+    splitPages: true,
+    parsedItemSeparator: ' ',
+  });
+
+  const documents = await loader.load();
+  const hasText = documents.some((doc) => doc.pageContent.trim().length > 0);
+  if (documents.length === 0 || !hasText) {
+    throw new Error('No extractable text found in PDF.');
   }
+
+  return documents;
 }
