@@ -2,6 +2,7 @@ import type { Job } from 'bullmq';
 import { DOCUMENT_PROCESSING_STATUS } from '../common/constant';
 import { user_documents } from '../model/init-models';
 import type { FileUploadJobData } from '../queues/fileUpload.types';
+import { ingestDocumentIntoQdrant } from '../services/rag/documentIngest.service';
 
 async function setDocumentStatus(
   documentId: string | number,
@@ -35,12 +36,21 @@ export async function processFileUploadJob(job: Job<FileUploadJobData>) {
 
     await setDocumentStatus(documentId, DOCUMENT_PROCESSING_STATUS.PROCESSING, String(job.id));
 
-    // Placeholder for RAG pipeline (parse PDF, chunk, embed, store vectors).
-    await job.updateProgress(50);
+    const ingestResult = await ingestDocumentIntoQdrant({
+      documentId,
+      userId,
+      fileUrl,
+      originalFilename,
+      mimeType,
+      onProgress: async (percent) => {
+        await job.updateProgress(percent);
+      },
+    });
 
-    console.log(`[file-upload-queue] queued phase complete for document=${documentId} url=${fileUrl}`);
+    console.log(
+      `[file-upload-queue] indexed document=${documentId} chunks=${ingestResult.chunkCount} collection=${ingestResult.collectionName}`
+    );
 
-    await job.updateProgress(100);
     await setDocumentStatus(documentId, DOCUMENT_PROCESSING_STATUS.COMPLETED);
   } catch (err) {
     if (job.attemptsMade + 1 >= maxAttempts) {
